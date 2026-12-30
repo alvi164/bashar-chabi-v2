@@ -35,7 +35,10 @@ service cloud.firestore {
 
     // 1. USERS COLLECTION (/users/{userId})
     match /users/{userId} {
-      allow get: if isSignedIn();
+      // Owner/admin only: the client only ever reads its own profile
+      // (auth context + onboarding), so other signed-in users have no
+      // legitimate need to read someone else's user document.
+      allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
       
       // Document creation on onboarding:
